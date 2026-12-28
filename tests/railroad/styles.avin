@@ -1,13 +1,7 @@
 module railroad
 
 // The styles of the package: each changes the words that are set in it, and the drawing around them stays, or makes room.
-import texish.testing.{
-  Diagram,
-  Sample,
-  assertAt,
-  assertNear,
-  letteringOf as wordsOf,
-}
+import texish.testing.{assertAt, assertNear, Diagram, letteringOf as wordsOf, Sample}
 
 private val rail = Sample(raw"\use{railroad}", "\\railroad{ sign ::= \"+\" digit [a-z] }", [])
 
