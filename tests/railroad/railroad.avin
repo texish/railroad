@@ -1,10 +1,21 @@
-module tests.packages.diagrams
+module railroad
 
 // The `railroad` package: a diagram for each rule of a grammar, with a box for each thing the rule names.
-import tests.engine.assertNear
-import tests.packages.documents.deep
-import tests.typeset.Run
 import texish.layout.{Box, Content, LinkTarget}
+
+import texish.testing.{
+  assertNear,
+  attempt as attempted,
+  deep,
+  diagram,
+  Diagram,
+  diagrams,
+  diagramsOf,
+  only,
+  refuses,
+  Run,
+  tone,
+}
 
 private rails(source: string) -> Vector[Diagram] = diagrams(s"\\use{railroad}$source")
 
