@@ -1,0 +1,11 @@
+module railroad
+
+// Words in a row stand on one line, whatever their letters reach above it or below it.
+import texish.testing.{assertLevel, diagram, unlikeHeights as garamond}
+
+@test(
+  "the words in the boxes of a railroad diagram stand on one line, and a comma is low in its box"
+)
+boxesOfARule()
+  val made = diagram(s"\\use{railroad}$garamond\\railroad{sum ::= gap \",\" new Type}")
+  assertLevel(made, "gap", ",", "new", "Type")
