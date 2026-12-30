@@ -3,7 +3,7 @@
 The package `railroad` draws railroad diagrams, also called syntax diagrams, from a grammar.
 
 ```text
-\use{railroad}
+\usepackage{railroad}
 ```
 
 It comes with texish. A project with a manifest names it, with the version that it is set with:
@@ -17,7 +17,7 @@ texish add railroad
 ```texish
 \usepackage{railroad}
 
-\railroad {
+\railroad{
   statement ::= "if" "(" condition ")" statement ("else" statement)?
               | "{" statement* "}"
   arguments ::= expression ("," expression)*
@@ -31,7 +31,7 @@ with what it has on it in between: here the comma between two expressions.
 ## \railroad
 
 ```text
-\railroad width:0 scale:1 links:off {grammar}
+\railroad[width=0, scale=1, links=false]{grammar}
 ```
 
 Draws a diagram for each rule of the grammar. It ends the paragraph before it, and sets its diagrams with space above and
@@ -39,11 +39,11 @@ below.
 
 | Option | What it is | Default |
 |---|---|---|
-| `width:` | the width that rules are broken for, in points | the width of the line |
-| `scale:` | the size of the whole, type and all | `1` |
-| `links:` | `on` makes each name a link to the diagram of its rule, in this `\railroad` or in any other with `links:on` | `off` |
+| `width` | the width that rules are broken for, in points | the width of the line |
+| `scale` | the size of the whole, type and all | `1` |
+| `links` | each name is a link to the diagram of its rule, in this `\railroad` or in any other with `links` | `false` |
 
-With `links:on`, `\hyperlink{railroad.statement}{…}` in the text leads to the diagram of `statement`.
+With `\railroad[links]{…}`, `\hyperlink{railroad.statement}{…}` in the text leads to the diagram of `statement`.
 
 ### The grammar
 
@@ -69,7 +69,7 @@ A brace in quotation marks has to have its partner in the grammar, since braces 
 are not in pairs, write `#x7B` for `{` and `#x7D` for `}`.
 
 ```texish
-\railroad {
+\railroad{
   number     ::= "-"? digit+ ("." digit+)?
   digit      ::= [0-9]
   string     ::= '"' [^"]* '"'
@@ -121,7 +121,7 @@ A message about the grammar gives the line and the column of the mistake in it.
 A group that is not closed:
 
 ```texish error
-\railroad {
+\railroad{
   call ::= name "(" (name ("," name)* ")"
 }
 ```
@@ -133,7 +133,7 @@ A group that is not closed:
 A sign that means nothing in a grammar, most often a terminal without its quotation marks:
 
 ```texish error
-\railroad {
+\railroad{
   line ::= statement ;
 }
 ```
@@ -142,7 +142,7 @@ A sign that means nothing in a grammar, most often a terminal without its quotat
 \railroad: in the rule 'line', ';' has no meaning in a grammar; what stands in the text itself is written in quotation marks (line 2, column 22):
 ```
 
-A box that is wider than the line cannot be broken. Use `scale:`, or shorten its text:
+A box that is wider than the line cannot be broken. Use `scale`, or shorten its text:
 
 ```texish error
 \railroad[width=80]{

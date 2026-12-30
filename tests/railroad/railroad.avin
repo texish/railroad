@@ -65,7 +65,10 @@ grammarInArgument()
   val figure =
     rails("\\usepackage{document}\n\\begin{figure}\\centerline{\\railroad{ sign ::= \"+\" | \"-\" }}\\caption{Signs}\\end{figure}\nText.\n")
   assertHolds(only(figure).texts, "+", "-")
-  assertEq(rails("\\newcommand{\\framed}[x]{\\hbox{\\x}}\\framed{\\railroad{ a ::= \"x\" b? }}").length, 1)
+  assertEq(
+    rails("\\newcommand{\\framed}[x]{\\hbox{\\x}}\\framed{\\railroad{ a ::= \"x\" b? }}").length,
+    1,
+  )
 
 @test("a grammar made from a parameter of a macro is refused")
 grammarFromParameter() =
@@ -86,8 +89,8 @@ tooWide()
   assert(wide(0) contains "'statement'")
   assert(wide(0) contains "wider than the line of 120pt")
   // that is the only one
-  for scale in ["", "scale:0.9 "]
-    val source = s"\\railroad $scale"
+  for scale in ["", "[scale=0.9]"]
+    val source = s"\\railroad$scale"
       + "{ statement ::= \"a long terminal, not to be broken\" }\\par"
     val all = attempted("\\usepackage{railroad}\\set hsize {120}" + source).sound.warnings
     assertEq(all.length, 1, all.toString)
@@ -293,8 +296,11 @@ grammarErrors()
 
 @test("an option of railroad that means nothing is refused")
 railroadOptions()
-  refuses(raw"\usepackage{railroad}\railroad[links=yes]{ a ::= b }", "links: is on or off, not 'yes'")
-  refuses(raw"\usepackage{railroad}\railroad[scale=0]{ a ::= b }", "scale: is more than 0, not 0")
+  refuses(
+    raw"\usepackage{railroad}\railroad[links=yes]{ a ::= b }",
+    "links is true or false, not 'yes'",
+  )
+  refuses(raw"\usepackage{railroad}\railroad[scale=0]{ a ::= b }", "scale is more than 0, not 0")
 
 @test("the names of rules are links to their diagrams where that is asked for")
 ruleLinks()
@@ -303,7 +309,7 @@ ruleLinks()
       .flatMap(_.labels)
       .flatMap(label -> linksIn(label.box))
   assertEq(targets(""), [])
-  assertEq(targets(" links:on "), ["railroad.b", "railroad.c"])
+  assertEq(targets("[links]"), ["railroad.b", "railroad.c"])
 
 private linksIn(box: Box) -> Vector[string] = deep(box).flatMap(part -> part.content match
   Content.Link(_, LinkTarget.Within(name)) -> Some(name)

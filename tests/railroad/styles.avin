@@ -3,11 +3,13 @@ module railroad
 // The styles of the package: each changes the words that are set in it, and the drawing around them stays, or makes room.
 import texish.testing.{assertAt, assertNear, Diagram, letteringOf as wordsOf, Sample}
 
-private val rail = Sample(raw"\usepackage{railroad}", "\\railroad{ sign ::= \"+\" digit [a-z] }", [])
+private val rail =
+  Sample(raw"\usepackage{railroad}", "\\railroad{ sign ::= \"+\" digit [a-z] }", [])
 
 @test("the terminals of a grammar are bold and its classes are not, both in the typewriter of the document, and the names are as the text")
 grammarTypefaces()
-  val made = wordsOf(rail.with(raw"\setmonofont{JetBrains Mono}\setmainfont{Gentium Plus}\fontsize{12}"))
+  val made =
+    wordsOf(rail.with(raw"\setmonofont{JetBrains Mono}\setmainfont{Gentium Plus}\fontsize{12}"))
   assertEq(made.find(_.text == "+").get.files, ["JetBrainsMono-Bold.ttf"])
   assertEq(made.find(_.text == "[a-z]").get.files, ["JetBrainsMono-Regular.ttf"])
   assertEq(made.find(_.text == "digit").get.files, ["GentiumPlus-Regular.ttf"])

@@ -1,7 +1,7 @@
 // railroad — railroad diagrams, also called syntax diagrams, drawn from a grammar. A whole one:
 //
 //     \usepackage{railroad}
-//     \railroad {
+//     \railroad{
 //       statement ::= "if" "(" condition ")" statement ("else" statement)?
 //                   | "{" statement* "}"
 //       arguments ::= expression ("," expression)*
@@ -33,9 +33,9 @@
 // with its box in a narrow line. A tall diagram may go on in the next page, where only rails are cut, and best where few
 // are. Options of \railroad:
 //
-//     width:300       the width that rules are broken for, in place of the line's
-//     scale:0.8       the size of the whole, type and all
-//     links:on        a name leads to the diagram of its rule, here or in any other \railroad with links:on. In the text
+//     width=300       the width that rules are broken for, in place of the line's
+//     scale=0.8       the size of the whole, type and all
+//     links           a name leads to the diagram of its rule, here or in any other \railroad with links. In the text
 //                     \hyperlink{railroad.statement}{…} does
 
 \usepackage{typefaces}
@@ -46,18 +46,18 @@
 \newcommand{\railroadcolor}{\drawingcolor}                   // the ink of rails and borders
 \newcommand{\railroadrule}{\drawingrule}                     // the thickness of their lines
 \newcommand{\railroadfill}{\drawingfill}                     // the area of a name
-\set railroadterminalfill {auto}                     // of a terminal; auto is railroadfill, nearer to the ink
-\set railroadclassfill {auto}                        // of a class of characters; auto is nearer still
+\set railroadterminalfill {auto}                             // of a terminal; auto is railroadfill, nearer to the ink
+\set railroadclassfill {auto}                                // of a class of characters; auto is nearer still
 \newcommand{\railroadnamestyle}{\inplace\drawinglabelstyle}  // the names in the boxes
 \newcommand{\railroadterminalstyle}{\inplace\drawinglabelstyle\ttfamily\bfseries}    // the terminals
 \newcommand{\railroadclassstyle}{\inplace\drawinglabelstyle\ttfamily}                // the classes of characters
-\newcommand{\railroadtitlestyle}{\typeface{\headingfont}\bfseries}                   // the name of a rule over its diagram
+\newcommand{\railroadtitlestyle}{\normalfont\headingfont\bfseries}                   // the name of a rule over its diagram
 \newcommand{\railroadboxheight}{1.9em}                       // how high a box is
 \newcommand{\railroadpad}{0.7em}                             // from the words to the left and right sides of their box
 \newcommand{\railroadgap}{1em}                               // the rail from one thing to the next
 \newcommand{\railroadrowgap}{0.7em}                          // between things one under another
 \newcommand{\railroadradius}{0.6em}                          // of the bends of the rails
-\set railroadcolumn {10}                             // a choice of more boxes than this is set in columns, no higher
+\set railroadcolumn {10}                                     // a choice of more boxes than this is set in columns, no higher
 \newcommand{\railroadheadsize}{0.6em}                        // the arrowheads where a rule begins and ends
 \newcommand{\railroadtitlesep}{0.4em}                        // from the name of a rule to its diagram
 \newcommand{\railroadabove}{8pt plus 2pt minus 2pt}          // the space above and below all diagrams of a \railroad
@@ -1038,12 +1038,11 @@
   \railPicture{railAbove}{0}}
 
 // ================================================================================
-\newcommand{\railroad}[width: value = 0, scale: value = 1, links=off, g: verbatim]{{
-  \if {links != "on" and links != "off"}\error{\textbackslash{}railroad: links: is on or off, not '\links'}\fi
-  \if {scale <= 0}\error{\textbackslash{}railroad: scale: is more than 0, not \scale}\fi
+\newcommand{\railroad}[width: value = 0, scale: value = 1, links=false, g: verbatim]{{
+  \if {scale <= 0}\error{\textbackslash{}railroad: scale is more than 0, not \scale}\fi
   \set railChars {\characters{\g}}
   \newcommand{\railErrorAt}[railPlace: value, railWhat]{\errorat{\g}{\the{railPlace}}{\railWhat}}
-  \set railLinks = {links = "on"}
+  \set railLinks = {links}
   \set railScale = {scale}
   \set railRoomGiven = {railPoints(width)}
   \if {railRoomGiven <= 0}\set railRoomGiven = {railPoints(hsize - leftskip - rightskip)}\fi
