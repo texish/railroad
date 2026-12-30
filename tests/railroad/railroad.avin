@@ -17,7 +17,7 @@ import texish.testing.{
   tone,
 }
 
-private rails(source: string) -> Vector[Diagram] = diagrams(s"\\use{railroad}$source")
+private rails(source: string) -> Vector[Diagram] = diagrams(s"\\usepackage{railroad}$source")
 
 // What is written in the only diagram, from the source of its rule.
 private written(rule: string) -> Vector[string] =
@@ -60,23 +60,23 @@ ruleParts()
 @test("a grammar in the argument of another command is read as it is written")
 grammarInArgument()
   val centred =
-    rails("\\use{document}\\centerline{\\railroad{ money ::= \"$\" digits \"~\" \"%\" }}")
+    rails("\\usepackage{document}\\centerline{\\railroad{ money ::= \"$\" digits \"~\" \"%\" }}")
   assertHolds(only(centred).texts, "$", "~", "%", "digits")
   val figure =
-    rails("\\use{document}\n\\begin{figure}\\centerline{\\railroad{ sign ::= \"+\" | \"-\" }}\\caption{Signs}\\end{figure}\nText.\n")
+    rails("\\usepackage{document}\n\\begin{figure}\\centerline{\\railroad{ sign ::= \"+\" | \"-\" }}\\caption{Signs}\\end{figure}\nText.\n")
   assertHolds(only(figure).texts, "+", "-")
-  assertEq(rails("\\def framed x {\\hbox{\\x}}\\framed{\\railroad{ a ::= \"x\" b? }}").length, 1)
+  assertEq(rails("\\newcommand{\\framed}[x]{\\hbox{\\x}}\\framed{\\railroad{ a ::= \"x\" b? }}").length, 1)
 
 @test("a grammar made from a parameter of a macro is refused")
 grammarFromParameter() =
   refuses(
-    "\\use{railroad}\\def rr g {\\railroad{\\g}}\\rr{ a ::= \"x\" }",
+    "\\usepackage{railroad}\\newcommand{\\rr}[g]{\\railroad{\\g}}\\rr{ a ::= \"x\" }",
     "written out in the source",
   )
 
 // The warnings of the package.
 private warned(source: string) -> Vector[string] =
-  attempted(s"\\use{railroad}$source").sound.warnings.filter(_ startsWith "\\railroad:")
+  attempted(s"\\usepackage{railroad}$source").sound.warnings.filter(_ startsWith "\\railroad:")
 
 @test("a diagram wider than the text is warned of, with the name of its rule")
 tooWide()
@@ -89,7 +89,7 @@ tooWide()
   for scale in ["", "scale:0.9 "]
     val source = s"\\railroad $scale"
       + "{ statement ::= \"a long terminal, not to be broken\" }\\par"
-    val all = attempted("\\use{railroad}\\set hsize {120}" + source).sound.warnings
+    val all = attempted("\\usepackage{railroad}\\set hsize {120}" + source).sound.warnings
     assertEq(all.length, 1, all.toString)
   assertEq(warned(raw"\set hsize {400}\railroad{ digit ::= [0-9]+ }"), [])
 
@@ -111,10 +111,10 @@ rows()
     assert(made.box.width <= real(width) + 0.01)
     assertEq(made.texts, whole.texts)
   // and so where the width is given
-  assert(only(rails(s"\\railroad width:200 { $conditional }")).box.width <= 200.01)
+  assert(only(rails(s"\\railroad[width=200]{ $conditional }")).box.width <= 200.01)
   // at half the size there is twice the room
-  val sizes = attempted(s"\\use{railroad}"
-    + s"\\setbox small \\vbox{\\set hsize {250}\\railroad scale:0.5 { $conditional }}\\set small {\\ht small}"
+  val sizes = attempted(s"\\usepackage{railroad}"
+    + s"\\setbox small \\vbox{\\set hsize {250}\\railroad[scale=0.5]{ $conditional }}\\set small {\\ht small}"
     + s"\\setbox large \\vbox{\\set hsize {500}\\railroad{ $conditional }}\\set large {\\ht large}").sound
   assertNear(pointsOf(sizes, "small") * 2.0, pointsOf(sizes, "large"), 0.01)
 
@@ -138,14 +138,14 @@ clinging()
 commaInANarrowLine()
   val call = "call ::= name \"(\" first \",\" second \",\" third \")\" \";\""
   for width in [170, 175, 180, 185]
-    val made = only(rails(s"\\railroad width:$width { $call }"))
+    val made = only(rails(s"\\railroad[width=$width]{ $call }"))
     assert(made.box.width <= real(width) + 0.01)
     level(text: string, which: int) -> real = made.labels.filter(_.text == text)(which).at.1
     assertEq(level(",", 0), level("first", 0), s"in $width")
     assertEq(level(",", 1), level("second", 0), s"in $width")
     assertEq(level(")", 0), level("third", 0), s"in $width")
   // the rule is not made wider for it where one box and the comma have no room
-  assert(only(rails(s"\\railroad width:115 { $call }")).box.width <= 115.01)
+  assert(only(rails(s"\\railroad[width=115]{ $call }")).box.width <= 115.01)
 
 @test("a way that is too long is broken in its place, and the others are not")
 rowsInAChoice()
@@ -217,7 +217,7 @@ comments()
 
 // Where in the source a mistake in a grammar is found, and what is said of it.
 private mistake(grammar: string) -> (string, string)
-  val error = attempted(s"\\use{railroad}\n\\railroad{$grammar}").error.get
+  val error = attempted(s"\\usepackage{railroad}\n\\railroad{$grammar}").error.get
   (error.position.fold("nowhere", p -> s"${p.line}:${p.column}"), error.message)
 
 @test("a mistake in a grammar is shown at its place there, with the name of the rule")
@@ -293,8 +293,8 @@ grammarErrors()
 
 @test("an option of railroad that means nothing is refused")
 railroadOptions()
-  refuses(raw"\use{railroad}\railroad links:yes { a ::= b }", "links: is on or off, not 'yes'")
-  refuses(raw"\use{railroad}\railroad scale:0 { a ::= b }", "scale: is more than 0, not 0")
+  refuses(raw"\usepackage{railroad}\railroad[links=yes]{ a ::= b }", "links: is on or off, not 'yes'")
+  refuses(raw"\usepackage{railroad}\railroad[scale=0]{ a ::= b }", "scale: is more than 0, not 0")
 
 @test("the names of rules are links to their diagrams where that is asked for")
 ruleLinks()
@@ -317,7 +317,7 @@ private val choices =
   "a diagram higher than its page is cut where there are only rails, and each box is drawn once"
 )
 cutDiagram()
-  val done = attempted(s"\\use{railroad}\\railroad{ all ::= $choices }After.")
+  val done = attempted(s"\\usepackage{railroad}\\railroad{ all ::= $choices }After.")
   val parts = diagramsOf(done)
   assert(done.sound.pages.length > 1)
   assert(parts.length > 2)
@@ -336,7 +336,7 @@ wholeDiagram() =
 @test("the diagrams of a grammar stand at even distances")
 evenDistances()
   val source = "\\setbox b \\vbox{\\railroad{ a ::= b\n c ::= \"d\"\n e ::= [f] }}\\setbox one \\vbox{\\railroad{ a ::= b }}\\set all {\\ht b}\\set one {\\ht one}"
-  val done = attempted(s"\\use{railroad}$source").sound
+  val done = attempted(s"\\usepackage{railroad}$source").sound
   points(name: string) -> real = pointsOf(done, name)
   // the three are as high as each other, with 16 between two
   assertNear(points("all") - 3.0 * points("one"), 32.0, 0.01)

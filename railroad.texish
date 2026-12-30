@@ -1,6 +1,6 @@
 // railroad — railroad diagrams, also called syntax diagrams, drawn from a grammar. A whole one:
 //
-//     \use{railroad}
+//     \usepackage{railroad}
 //     \railroad {
 //       statement ::= "if" "(" condition ")" statement ("else" statement)?
 //                   | "{" statement* "}"
@@ -38,36 +38,36 @@
 //     links:on        a name leads to the diagram of its rule, here or in any other \railroad with links:on. In the text
 //                     \hyperlink{railroad.statement}{…} does
 
-\use{typefaces}
-\use{drawing}
-\use{blocks}
+\usepackage{typefaces}
+\usepackage{drawing}
+\usepackage{blocks}
 
-// ---- Configuration (override with \set after \use, a style or a length by defining it again) ----
-\def railroadcolor {\drawingcolor}                   // the ink of rails and borders
-\def railroadrule {\drawingrule}                     // the thickness of their lines
-\def railroadfill {\drawingfill}                     // the area of a name
+// ---- Configuration (override with \set after \usepackage, a style or a length by defining it again) ----
+\newcommand{\railroadcolor}{\drawingcolor}                   // the ink of rails and borders
+\newcommand{\railroadrule}{\drawingrule}                     // the thickness of their lines
+\newcommand{\railroadfill}{\drawingfill}                     // the area of a name
 \set railroadterminalfill {auto}                     // of a terminal; auto is railroadfill, nearer to the ink
 \set railroadclassfill {auto}                        // of a class of characters; auto is nearer still
-\def railroadnamestyle {\inplace\drawinglabelstyle}  // the names in the boxes
-\def railroadterminalstyle {\inplace\drawinglabelstyle\ttfamily\bfseries}    // the terminals
-\def railroadclassstyle {\inplace\drawinglabelstyle\ttfamily}                // the classes of characters
-\def railroadtitlestyle {\typeface{\headingfont}\bfseries}                   // the name of a rule over its diagram
-\def railroadboxheight {1.9em}                       // how high a box is
-\def railroadpad {0.7em}                             // from the words to the left and right sides of their box
-\def railroadgap {1em}                               // the rail from one thing to the next
-\def railroadrowgap {0.7em}                          // between things one under another
-\def railroadradius {0.6em}                          // of the bends of the rails
+\newcommand{\railroadnamestyle}{\inplace\drawinglabelstyle}  // the names in the boxes
+\newcommand{\railroadterminalstyle}{\inplace\drawinglabelstyle\ttfamily\bfseries}    // the terminals
+\newcommand{\railroadclassstyle}{\inplace\drawinglabelstyle\ttfamily}                // the classes of characters
+\newcommand{\railroadtitlestyle}{\typeface{\headingfont}\bfseries}                   // the name of a rule over its diagram
+\newcommand{\railroadboxheight}{1.9em}                       // how high a box is
+\newcommand{\railroadpad}{0.7em}                             // from the words to the left and right sides of their box
+\newcommand{\railroadgap}{1em}                               // the rail from one thing to the next
+\newcommand{\railroadrowgap}{0.7em}                          // between things one under another
+\newcommand{\railroadradius}{0.6em}                          // of the bends of the rails
 \set railroadcolumn {10}                             // a choice of more boxes than this is set in columns, no higher
-\def railroadheadsize {0.6em}                        // the arrowheads where a rule begins and ends
-\def railroadtitlesep {0.4em}                        // from the name of a rule to its diagram
-\def railroadabove {8pt plus 2pt minus 2pt}          // the space above and below all diagrams of a \railroad
-\def railroadbelow {8pt plus 2pt minus 2pt}
-\def railroadbetween {1.6em plus 0.3em minus 0.2em}  // between the diagrams of two rules
+\newcommand{\railroadheadsize}{0.6em}                        // the arrowheads where a rule begins and ends
+\newcommand{\railroadtitlesep}{0.4em}                        // from the name of a rule to its diagram
+\newcommand{\railroadabove}{8pt plus 2pt minus 2pt}          // the space above and below all diagrams of a \railroad
+\newcommand{\railroadbelow}{8pt plus 2pt minus 2pt}
+\newcommand{\railroadbetween}{1.6em plus 0.3em minus 0.2em}  // between the diagrams of two rules
 
 // ================================================================================
 // Mistakes. \railErrorAt{n}{words}, which \railroad defines, stops at character n of the grammar.
 
-\def railFail railPlace= railWhat {
+\newcommand{\railFail}[railPlace: value, railWhat]{
   \railErrorAt{railPlace}{\textbackslash{}railroad: \if {given(railRule)}in the rule '\railRule', \fi\railWhat}}
 
 // ================================================================================
@@ -80,24 +80,24 @@
 \set railNameSigns {ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz_0123456789-.}
 \set railHexDigits {0123456789abcdef}
 
-\def railPut railType= railText= railPlace= {
+\newcommand{\railPut}[railType: value, railText: value, railPlace: value]{
   \global\set railWords = {append(railWords, railText)}
   \global\set railTypes = {append(railTypes, railType)}
   \global\set railPlaces = {append(railPlaces, railPlace)}}
 
 // \railCut{a}{b}: the characters from a to b.
-\def railCut railA= railB= {\if {railB >= railA}\the{join(slice(railChars, railA, railB - railA + 1), "")}\fi}
+\newcommand{\railCut}[railA: value, railB: value]{\if {railB >= railA}\the{join(slice(railChars, railA, railB - railA + 1), "")}\fi}
 
 // \railFind{sign}{from}{words}: where the sign is that ends a terminal or a class, on the same line. It is an error where there
 // is none.
-\def railFind railWanted= railFrom= railWhat {
+\newcommand{\railFind}[railWanted: value, railFrom: value, railWhat]{
   \set railJ = {railFrom + 1}
   \while {railJ <= railN and railChars[railJ] != railWanted and railChars[railJ] != railLineEnd} {\set railJ = {railJ + 1}}
   \if {railJ > railN}\railFail{railFrom}{\railWhat}\fi
   \if {railChars[railJ] != railWanted}\railFail{railFrom}{\railWhat}\fi
   \global\set railEnd = {railJ}}
 
-\def railReadName {
+\newcommand{\railReadName}{
   \set railJ = {railI + 1}
   \while {railJ <= railN and (railChars[railJ] in railNameSigns or ord(railChars[railJ]) > 160)} {\set railJ = {railJ + 1}}
   // the sign of a difference may stand straight after a name
@@ -105,24 +105,24 @@
   \railPut{"name"}{railCut(railI, railJ - 1)}{railI}
   \global\set railI = {railJ}}
 
-\def railReadQuoted {
+\newcommand{\railReadQuoted}{
   \railFind{railC}{railI}{the quotation mark \railC{} that opens here is not closed on its line}
   \if {railEnd = railI + 1}\railFail{railI}{there is nothing in the quotation marks; what may be left out is written with ?}\fi
   \railPut{"terminal"}{railCut(railI + 1, railEnd - 1)}{railI}
   \global\set railI = {railEnd + 1}}
 
-\def railReadClass {
+\newcommand{\railReadClass}{
   \railFind{"]"}{railI}{the class of characters that opens here is not closed on its line}
   \if {railCut(railI, railEnd) in \seq{[] [^]}}\railFail{railI}{there is nothing in the class of characters; a bracket in one is written \#x5B or \#x5D}\fi
   \railPut{"class"}{railCut(railI, railEnd)}{railI}
   \global\set railI = {railEnd + 1}}
 
 // #x7B. One that can be seen is a terminal, and any other keeps its number.
-\def railReadCode {
+\newcommand{\railReadCode}{
   \set railJ = {railI + 2}
   \set railNumber = {0}
-  \while {railJ <= railN and downcase(railChars[railJ]) in railHexDigits} {
-    \set railNumber = {railNumber * 16 + indexof(railHexDigits, downcase(railChars[railJ])) - 1}
+  \while {railJ <= railN and MakeLowercase(railChars[railJ]) in railHexDigits} {
+    \set railNumber = {railNumber * 16 + indexof(railHexDigits, MakeLowercase(railChars[railJ])) - 1}
     \set railJ = {railJ + 1}}
   \if {railI = railN or railJ = railI + 2 or railChars[railI + 1] != "x"}
     \railFail{railI}{a character is written by its number as \#x7B, with digits of base 16}
@@ -135,21 +135,21 @@
   \fi
   \global\set railI = {railJ}}
 
-\def railReadDefines {
+\newcommand{\railReadDefines}{
   \if {railCut(railI, min(railI + 2, railN)) != "::="}\railFail{railI}{a rule is written name ::= …}\fi
   // from here on a mistake is one of this rule
   \if {size(railTypes) > 0}\if {last(railTypes) = "name"}\global\set railRule = {last(railWords)}\fi\fi
   \railPut{"::="}{"::="}{railI}
   \global\set railI = {railI + 3}}
 
-\def railReadComment {
+\newcommand{\railReadComment}{
   \if {railCut(railI, min(railI + 1, railN)) != "/*"}\railStray\fi
   \set railJ = {railI + 3}
   \while {railJ <= railN and (railChars[railJ] != "/" or railChars[railJ - 1] != "*")} {\set railJ = {railJ + 1}}
   \if {railJ > railN}\railFail{railI}{the comment that opens here is not closed}\fi
   \global\set railI = {railJ + 1}}
 
-\def railStray {
+\newcommand{\railStray}{
   \if {railC = "="}
     \railFail{railI}{a rule is written name ::= …}
   \else\if {railC = "]"}
@@ -158,7 +158,7 @@
     \railFail{railI}{'\railC' has no meaning in a grammar; what stands in the text itself is written in quotation marks}
   \fi\fi}
 
-\def railRead {
+\newcommand{\railRead}{
   \global\set railWords {\seq{}}
   \global\set railTypes {\seq{}}
   \global\set railPlaces {\seq{}}
@@ -199,7 +199,7 @@
 //
 // Each macro that builds one leaves its number in railGot.
 
-\def railStep {
+\newcommand{\railStep}{
   \global\set railAt = {railAt + 1}
   \if {railAt > size(railTypes)}
     \global\set railSign {end}
@@ -211,16 +211,16 @@
   \fi
   \global\set railBegins = {railSign in \seq{name terminal class code (}}}
 
-\def railNew railSort= railSigned= {
+\newcommand{\railNew}[railSort: value, railSigned: value]{
   \global\set railGot = {railCount + 1}
   \global\set railCount = {railGot}
   \global\mapset railKind {\railGot} {\railSort}
   \global\mapset railMark {\railGot} {\railSigned}}
 
-\def railMarks railNodes= {\join{\transform\railK{\railNodes}{railMark[railK]}}{ }}
+\newcommand{\railMarks}[railNodes: value]{\join{\transform\railK{\railNodes}{railMark[railK]}}{ }}
 
 // \railOf{sort}{nodes}: a sequence or a choice; of a single node that node.
-\def railOf railSort= railNodes= {
+\newcommand{\railOf}[railSort: value, railNodes: value]{
   \if {size(railNodes) = 1}
     \global\set railGot = {railNodes[1]}
   \else
@@ -228,13 +228,13 @@
     \global\mapset railKids {\railGot} {\railNodes}
   \fi}
 
-\def railLoop railNode= railBetween= {
+\newcommand{\railLoop}[railNode: value, railBetween: value]{
   \railNew{"loop"}{cat("loop(", cat(railMark[railNode], ")"))}
   \global\mapset railItem {\railGot} {\railNode}
   \global\mapset railBack {\railGot} {\railBetween}}
 
 // \railMaybe{node}: that, or nothing. The way past it is the straight one, and a choice gets one more way.
-\def railMaybe railNode= {
+\newcommand{\railMaybe}[railNode: value]{
   \set railWays = {append(\seq{}, railNode)}
   \if {railKind[railNode] = "choice"}\set railWays = {railKids[railNode]}\fi
   \if {railKind[railWays[1]] = "skip"}
@@ -245,7 +245,7 @@
   \fi}
 
 // Alternatives, parted by |.
-\def railAlternatives {
+\newcommand{\railAlternatives}{
   \railSequence
   \set railWays = {append(\seq{}, railGot)}
   \while {railSign = "|"} {
@@ -254,7 +254,7 @@
     \set railWays = {append(railWays, railGot)}}
   \railOf{"choice"}{railWays}}
 
-\def railSequence {
+\newcommand{\railSequence}{
   \if {not railBegins}\railNothing\fi
   \set railThings {\seq{}}
   \while {railBegins} {
@@ -262,10 +262,10 @@
     \if {railGot in railStar}\railFold\set railThings = {railThingsNow}\else\set railThings = {append(railThings, railGot)}\fi}
   \railOf{"sequence"}{railThings}}
 
-\def railUnclosed railOpened= {\railFail{railOpened}{the parenthesis that opens here is not closed}}
+\newcommand{\railUnclosed}[railOpened: value]{\railFail{railOpened}{the parenthesis that opens here is not closed}}
 
 // Something is wanted, and what comes is no beginning of anything.
-\def railNothing {
+\newcommand{\railNothing}{
   \if {railSign = "end" or railSign = "rule"}
     \if {railWords[railAt - 1] = "("}\railUnclosed{railPlaces[railAt - 1]}\fi
     \railFail{railPlaces[railAt - 1]}{nothing stands after '\the{railWords[railAt - 1]}'}
@@ -274,14 +274,14 @@
   \fi}
 
 // \railShort{nodes}: whether these are one box, or a choice of boxes, and so can be read on a rail that goes back.
-\def railShort railNodes= {
+\newcommand{\railShort}[railNodes: value]{
   \set railMarked = {railMarks(railNodes)}
   \the{size(railNodes) = 1 and "sequence(" not in railMarked and "loop(" not in railMarked}}
 
 // A thing with a * comes after others. Where it ends with what stands just before it, a (b a)*, both are one loop: a on the
 // line, and b, if it is short, on the way back. As many of the things before are taken into it as can be. The things are then those in
 // railThingsNow.
-\def railFold {
+\newcommand{\railFold}{
   \set railWhole = {railGot}
   \set railBody = {railStar[railGot]}
   \set railInner = {append(\seq{}, railBody)}
@@ -307,7 +307,7 @@
   \fi}
 
 // A thing, or the difference of two.
-\def railFactor {
+\newcommand{\railFactor}{
   \set railFrom = {railAt}
   \railRepeated
   \if {railSign = "-"}
@@ -320,7 +320,7 @@
     \global\mapset railLast {\railGot} {\the{railAt - 1}}
   \fi}
 
-\def railRepeated {
+\newcommand{\railRepeated}{
   \if {railSign = "("}
     \set railOpen = {railPlaces[railAt]}
     \railStep
@@ -345,7 +345,7 @@
     \railStep}}
 
 // The rules: railRules has their names and railRoots what they are.
-\def railParse {
+\newcommand{\railParse}{
   \global\set railRules {\seq{}}
   \global\set railRoots {\seq{}}
   \global\set railCount = {0}
@@ -394,37 +394,37 @@
 // The words in the boxes.
 
 // A text in a style, each character as it is: a typeface of text would make a dash of --.
-\def railPlain railShown= {
+\newcommand{\railPlain}[railShown: value]{
   \if {"--" in railShown or "''" in railShown or "``" in railShown}
     \for\railC{\characters{\railShown}}{\railC\kern0pt }
   \else\railShown\fi}
 
-\def railNameWords railShown= {\inplace\railroadnamestyle\if {railLinks}\hyperlink optional:on {railroad.\railShown}{\railShown}\else\railShown\fi}
+\newcommand{\railNameWords}[railShown: value]{\inplace\railroadnamestyle\if {railLinks}\hyperlink[optional]{railroad.\railShown}{\railShown}\else\railShown\fi}
 
 // Blanks at an end of a terminal, or alone in it, are shown as ␣.
-\def railTerminalWords railShown= {
+\newcommand{\railTerminalWords}[railShown: value]{
   \inplace\railroadterminalstyle
   \if {trim(railShown) != railShown}\railPlain{replace(railShown, " ", "␣")}\else\railPlain{railShown}\fi}
 
-\def railClassWords railShown= {\inplace\railroadclassstyle\railPlain{railShown}}
+\newcommand{\railClassWords}[railShown: value]{\inplace\railroadclassstyle\railPlain{railShown}}
 
 // One piece of a difference, as it is in the grammar.
-\def railPiece railJ= {
+\newcommand{\railPiece}[railJ: value]{
   \set railSort = {railTypes[railJ]}
   \set railWord = {railWords[railJ]}
   \if {railSort = "name"}{\inplace\railNameWords{railWord}}
   \else\if {railSort = "terminal"}{\inplace\railTerminalWords{\if {'"' in railWord}'\railWord'\else"\railWord"\fi}}
   \else\if {railSort = "class" or railSort = "code"}{\inplace\railClassWords{railWord}}
-  \else\if {railSort = "-"}{\inplace\railroadnamestyle\hskip 0.35em −\hskip 0.35em }
-  \else\if {railSort = "|"}{\inplace\railroadnamestyle\hskip 0.35em |\hskip 0.35em }
+  \else\if {railSort = "-"}{\inplace\railroadnamestyle\hspace{0.35em}−\hspace{0.35em}}
+  \else\if {railSort = "|"}{\inplace\railroadnamestyle\hspace{0.35em}|\hspace{0.35em}}
   \else{\inplace\railroadnamestyle\railWord}
   \fi\fi\fi\fi\fi
   // from one thing to the next is a space
   \if {railSort in \seq{name terminal class code ? * + )} and railJ < railTo}
-    \if {railTypes[railJ + 1] in \seq{name terminal class code (}}\hskip 0.35em \fi
+    \if {railTypes[railJ + 1] in \seq{name terminal class code (}}\hspace{0.35em}\fi
   \fi}
 
-\def railLabel railNode= {
+\newcommand{\railLabel}[railNode: value]{
   \set railSort = {railKind[railNode]}
   \if {railSort = "except"}
     \set railTo = {railLast[railNode]}
@@ -442,15 +442,15 @@
 //
 // \railLay{node}{room} settles them, for a node that should be no wider than the room.
 
-\def railPoints railLength= {\the{(railLength + 0pt) / 1pt}}
+\newcommand{\railPoints}[railLength: value]{\the{(railLength + 0pt) / 1pt}}
 
-\def railSize railNode= railWide= railHigh= railDeep= railOut= {
+\newcommand{\railSize}[railNode: value, railWide: value, railHigh: value, railDeep: value, railOut: value]{
   \global\mapset railW {\railNode} {\railWide}
   \global\mapset railUp {\railNode} {\railHigh}
   \global\mapset railDn {\railNode} {\railDeep}
   \global\mapset railEx {\railNode} {\railOut}}
 
-\def railLay railNode= railRoom= {
+\newcommand{\railLay}[railNode: value, railRoom: value]{
   \set railSort = {railKind[railNode]}
   \if {railSort = "sequence"}\railLaySequence{railNode}{railRoom}
   \else\if {railSort = "choice"}\railLayChoice{railNode}{railRoom}
@@ -462,7 +462,7 @@
   \fi\fi\fi\fi}
 
 // The size of a row of nodes: railRowW, railRowUp, railRowDn, railRowEx.
-\def railMeasureRow railNodes= {
+\newcommand{\railMeasureRow}[railNodes: value]{
   \set railWide = {(size(railNodes) - 1) * railGap}
   \set railHigh = {0}
   \set railDeep = {0}
@@ -477,7 +477,7 @@
   \global\set railRowDn = {railDeep}
   \global\set railRowEx = {railOut}}
 
-\def railLaySequence railNode= railRoom= {
+\newcommand{\railLaySequence}[railNode: value, railRoom: value]{
   \set railNodes = {railKids[railNode]}
   \for\railK{\railNodes}{\railLay{railK}{railRoom}}
   \railMeasureRow{railNodes}
@@ -489,7 +489,7 @@
   \fi}
 
 // Whether a node is a closing sign, which no row begins with if that can be helped.
-\def railCloses railNode= {
+\newcommand{\railCloses}[railNode: value]{
   \set railYes = {false}
   \if {railKind[railNode] = "terminal"}\set railYes = {railText[railNode] in \seq{) ] \} , ;}}\fi
   \the{railYes}}
@@ -497,7 +497,7 @@
 // Where a bunch of nodes that has no room for the closing sign after it is parted, so that the sign keeps what is before it:
 // the number of the first node that goes with it, 0 where there is none. An opening bracket is then the last of its row, which
 // is the lesser evil.
-\def railCutBefore railBunch= railNode= railRoom= {
+\newcommand{\railCutBefore}[railBunch: value, railNode: value, railRoom: value]{
   \set railFound = {0}
   \for\railI{\range{2}{\size{\railBunch}}}{
     \if {railFound = 0 and not railCloses(railBunch[railI])}
@@ -507,14 +507,14 @@
   \the{railFound}}
 
 // Whether a node may not be parted from the one before it.
-\def railClings railBefore= railNode= {
+\newcommand{\railClings}[railBefore: value, railNode: value]{
   \set railYes = {railCloses(railNode)}
   \if {railKind[railBefore] = "terminal" and not railYes}\set railYes = {railText[railBefore] in \seq{( [ \{}}\fi
   \the{railYes}}
 
 // Rows: as few as the room allows, and then as narrow as that number allows, so that they are of like widths. Between two of
 // them the rail goes back to the left.
-\def railLayRows railNode= railRoom= {
+\newcommand{\railLayRows}[railNode: value, railRoom: value]{
   \set railNodes = {railKids[railNode]}
   \for\railK{\railNodes}{\railLay{railK}{railRoom}}
   \set railBunches {\seq{}}
@@ -562,7 +562,7 @@
     \set railWide = {max(railWide, railRowW)}}
   \railSize{railNode}{railWide + 2 * railTurn}{railHigh}{railDeep}{railLevel + railRowEx}}
 
-\def railFillRows railLimit= {
+\newcommand{\railFillRows}[railLimit: value]{
   \set railDone {\seq{}}
   \set railRow {\seq{}}
   \set railWide = {0}
@@ -581,7 +581,7 @@
 
 // The first of the ways is on the rail, and the others are below. Many single boxes are set in columns, all below the rail:
 // one more rail, under them all, gathers the ways out of the columns. railCols has how many boxes are in one.
-\def railLayChoice railNode= railRoom= {
+\newcommand{\railLayChoice}[railNode: value, railRoom: value]{
   \set railNodes = {railKids[railNode]}
   \global\mapset railCols {\railNode} {0}
   \if {size(railNodes) > railroadcolumn}
@@ -589,7 +589,7 @@
   \fi
   \if {railCols[railNode] = 0}\railLayWays{railNode}{railRoom}\fi}
 
-\def railLayColumns railNode= railRoom= {
+\newcommand{\railLayColumns}[railNode: value, railRoom: value]{
   \set railNodes = {railKids[railNode]}
   \for\railK{\railNodes}{\railLay{railK}{railRoom}}
   \set railBoxes = {size(railNodes)}
@@ -607,10 +607,10 @@
   \fi}
 
 // From the rail to the top of the first box in a column.
-\def railColumnTop {\the{max(railRowGap, 2 * railRadius - railBoxHeight / 2)}}
+\newcommand{\railColumnTop}{\the{max(railRowGap, 2 * railRadius - railBoxHeight / 2)}}
 
 // How wide columns are with so many in each: railColumnsW.
-\def railMeasureColumns railNodes= railMany= {
+\newcommand{\railMeasureColumns}[railNodes: value, railMany: value]{
   \set railWide = {2 * railRadius}
   \for\railJ{\range{1}{\size{\railNodes}}}{
     \if {railJ % railMany = 1 or railMany = 1}\set railMost = {0}\fi
@@ -618,7 +618,7 @@
     \if {railJ % railMany = 0 or railJ = size(railNodes)}\set railWide = {railWide + railMost + 2 * railTurn}\fi}
   \global\set railColumnsW = {railWide}}
 
-\def railLayWays railNode= railRoom= {
+\newcommand{\railLayWays}[railNode: value, railRoom: value]{
   \set railWide = {0}
   \set railHigh = {0}
   \set railDeep = {0}
@@ -634,12 +634,12 @@
   \railSize{railNode}{railWide + 2 * railTurn}{railHigh}{railDeep}{0}}
 
 // How far above the rail that of the way back is.
-\def railReturn railNode= {
+\newcommand{\railReturn}[railNode: value]{
   \set railDeep = {0}
   \if {railBack[railNode] > 0}\set railDeep = {railDn[railBack[railNode]]}\fi
   \the{max(railUp[railItem[railNode]] + railRowGap + railDeep, 2 * railRadius)}}
 
-\def railLayLoop railNode= railRoom= {
+\newcommand{\railLayLoop}[railNode: value, railRoom: value]{
   \set railOne = {railItem[railNode]}
   \set railTwo = {railBack[railNode]}
   \railLay{railOne}{railRoom - 2 * railTurn}
@@ -657,12 +657,12 @@
 // Drawing. Of a tall diagram only what is between railFloor and railCeiling is drawn, one strip after another. Before that
 // all is drawn with railSurveys on, which draws nothing and notes at which heights there is something else than upright rails.
 
-\def railNote railLow= railTop= {\global\set railBusy = {append(railBusy, append(append(\seq{}, railLow), railTop))}}
+\newcommand{\railNote}[railLow: value, railTop: value]{\global\set railBusy = {append(railBusy, append(append(\seq{}, railLow), railTop))}}
 
-\def railPen {\nofill\stroke{\railInk}\linewidth{\railThick}\linecap{square}\linejoin{round}\linetype{solid}}
+\newcommand{\railPen}{\nofill\stroke{\railInk}\linethickness{\railThick}\linecap{square}\linejoin{round}\linetype{solid}}
 
 // A level rail.
-\def railLine railXa= railXb= railY= {
+\newcommand{\railLine}[railXa: value, railXb: value, railY: value]{
   \if {railXb - railXa > 0.01}
     \if {railSurveys}\railNote{railY - railThick}{railY + railThick}
     \else\if {railFloor < railY + railThick and railY - railThick < railCeiling}
@@ -671,14 +671,14 @@
   \fi}
 
 // \railBend{x1}{y1}{x}{y2}{x2}: a rail that goes level from (x1, y1) to x, up or down there to y2, and level on to x2.
-\def railBend railXa= railYa= railX= railYb= railXb= {
+\newcommand{\railBend}[railXa: value, railYa: value, railX: value, railYb: value, railXb: value]{
   \railOnWay{railYa}{railYb}{
     \moveto{\railXa \railYa}
     \railTurnInto{\railXa}{\railYa}{\railX}{\railYb}{\railXb}
     \lineto{\railXb \railYb}}}
 
 // \railBends{x1}{y1}{x}{y2}{x2}{y3}{x3}: the same, and at x2 it turns again, to y3, and goes level on to x3.
-\def railBends railXa= railYa= railX= railYb= railXb= railYc= railXc= {
+\newcommand{\railBends}[railXa: value, railYa: value, railX: value, railYb: value, railXb: value, railYc: value, railXc: value]{
   \if {railSurveys}
     \railBend{railXa}{railYa}{railX}{railYb}{railXb}
     \railBend{railX}{railYb}{railXb}{railYc}{railXc}
@@ -691,14 +691,14 @@
   \fi}
 
 // \railCorner{x}{y1}{y2}{x2}: a rail that goes down or up from (x, y1) to y2, and there level on to x2.
-\def railCorner railX= railYa= railYb= railXb= {
+\newcommand{\railCorner}[railX: value, railYa: value, railYb: value, railXb: value]{
   \railOnWay{railYa}{railYb}{
     \moveto{\railX \railYa}
     \railHalfTurn{\railX}{\railYa}{\railYb}{\railXb}
     \lineto{\railXb \railYb}}}
 
 // Runs the steps of a path from one height to another, if it is in the strip.
-\def railOnWay railYone= railYtwo= railSteps {
+\newcommand{\railOnWay}[railYone: value, railYtwo: value, railSteps]{
   \set railLow = {min(railYone, railYtwo)}
   \set railTop = {max(railYone, railYtwo)}
   \if {railSurveys}
@@ -712,7 +712,7 @@
   \fi\fi}
 
 // The two corners of a \railBend, and the second of them. A quarter of a circle has its handles at 0.5523 of the radius.
-\def railTurnInto railXa= railYa= railX= railYb= railXb= {
+\newcommand{\railTurnInto}[railXa: value, railYa: value, railX: value, railYb: value, railXb: value]{
   \set railR = {min(railRadius, abs(railYa - railYb) / 2)}
   \set railH = {railR * (1 - 0.5523)}
   \set railA = {\if {railXa < railX}-1\else 1\fi}
@@ -721,7 +721,7 @@
   \curveto{(railX + railA * railH, railYa) (railX, railYa + railV * railH) (railX, railYa + railV * railR)}
   \railHalfTurn{railX}{railYa}{railYb}{railXb}}
 
-\def railHalfTurn railX= railYa= railYb= railXb= {
+\newcommand{\railHalfTurn}[railX: value, railYa: value, railYb: value, railXb: value]{
   \set railR = {min(railRadius, abs(railYa - railYb))}
   \set railH = {railR * (1 - 0.5523)}
   \set railB = {\if {railXb < railX}-1\else 1\fi}
@@ -729,7 +729,7 @@
   \lineto{(railX, railYb - railV * railR)}
   \curveto{(railX, railYb - railV * railH) (railX + railB * railH, railYb) (railX + railB * railR, railYb)}}
 
-\def railDraw railNode= railX= railY= {
+\newcommand{\railDraw}[railNode: value, railX: value, railY: value]{
   \if {railSurveys or (railFloor < railY + railUp[railNode] + railThick and railY - railDn[railNode] - railThick < railCeiling)}
     \set railSort = {railKind[railNode]}
     \if {railSort = "sequence"}\railDrawSequence{railNode}{railX}{railY}
@@ -740,7 +740,7 @@
   \fi}
 
 // A name is in a rectangle, a terminal in one with round ends, and a class of characters in one with pointed ends.
-\def railDrawBox railNode= railX= railY= {
+\newcommand{\railDrawBox}[railNode: value, railX: value, railY: value]{
   \set railSort = {railKind[railNode]}
   \set railWide = {railW[railNode]}
   \set railHalf = {railBoxHeight / 2}
@@ -749,7 +749,7 @@
   \if {railSurveys}
     \railNote{railLow - railThick}{railTop + railThick}
   \else\if {railFloor < railTop and railLow < railCeiling}
-    \stroke{\railInk}\linewidth{\railThick}\linejoin{miter}\linetype{solid}
+    \stroke{\railInk}\linethickness{\railThick}\linejoin{miter}\linetype{solid}
     \if {railSort = "name"}
       \fill{\railNameFill}
       \rect{\railX \railLow \railWide \railBoxHeight}
@@ -775,11 +775,11 @@
       \polygon{(railX, railY) (railX + railTip, railTop) (railR - railTip, railTop) (railR, railY) (railR - railTip, railLow) (railX + railTip, railLow)}
     \fi\fi
     \setbox railBox \hbox{\railLabel{railNode}}
-    \at anchor:baseline {(railX + (railWide - railPoints(wd("railBox"))) / 2, railY - railFigure / 2)}{\copy railBox}
+    \at[anchor=baseline]{(railX + (railWide - railPoints(wd("railBox"))) / 2, railY - railFigure / 2)}{\copy railBox}
   \fi\fi}
 
 // \railDrawRow{nodes}{x}{y}: the nodes with rails between them, and their end in railEndX and railEndY.
-\def railDrawRow railNodes= railX= railY= {
+\newcommand{\railDrawRow}[railNodes: value, railX: value, railY: value]{
   \set railNowX = {railX}
   \set railNowY = {railY}
   \for\railK{\railNodes}{
@@ -793,7 +793,7 @@
   \global\set railEndX = {railNowX}
   \global\set railEndY = {railNowY}}
 
-\def railDrawSequence railNode= railX= railY= {
+\newcommand{\railDrawSequence}[railNode: value, railX: value, railY: value]{
   \set railFilled = {railRows[railNode]}
   \if {size(railFilled) = 0}
     \railDrawRow{railKids[railNode]}{railX}{railY}
@@ -816,10 +816,10 @@
     \if {railNode != railRoot}\railLine{railFromX}{railRight}{railFromY}\fi
   \fi}
 
-\def railDrawChoice railNode= railX= railY= {
+\newcommand{\railDrawChoice}[railNode: value, railX: value, railY: value]{
   \if {railCols[railNode] > 0}\railDrawColumns{railNode}{railX}{railY}\else\railDrawWays{railNode}{railX}{railY}\fi}
 
-\def railDrawWays railNode= railX= railY= {
+\newcommand{\railDrawWays}[railNode: value, railX: value, railY: value]{
   \set railLeft = {railX + railTurn}
   \set railRight = {railX + railW[railNode]}
   \set railLevel = {railY}
@@ -847,11 +847,11 @@
 
 // \railBranch{x1}{y1}{x}{last}{y2}{x2}: a \railBend, of which the upper part is left out where it was drawn with the one before,
 // which went as far down as `last`.
-\def railBranch railXa= railYa= railX= railLast= railYb= railXb= {
+\newcommand{\railBranch}[railXa: value, railYa: value, railX: value, railLast: value, railYb: value, railXb: value]{
   \if {railLast = railYa}\railBend{railXa}{railYa}{railX}{railYb}{railXb}
   \else\railCorner{railX}{railLast + railRadius}{railYb}{railXb}\fi}
 
-\def railDrawColumns railNode= railX= railY= {
+\newcommand{\railDrawColumns}[railNode: value, railX: value, railY: value]{
   \set railNodes = {railKids[railNode]}
   \set railBoxes = {size(railNodes)}
   \set railMany = {railCols[railNode]}
@@ -884,7 +884,7 @@
     \fi}
   \railBend{railLeft}{railFoot}{railLeft + railRadius}{railY}{railRight}}
 
-\def railDrawLoop railNode= railX= railY= {
+\newcommand{\railDrawLoop}[railNode: value, railX: value, railY: value]{
   \set railOne = {railItem[railNode]}
   \set railTwo = {railBack[railNode]}
   \set railRight = {railX + railW[railNode]}
@@ -910,7 +910,7 @@
     \railBends{railRight - railOff - railRadius}{railOut}{railRight - railOff}{railAcross}{railX + railOff}{railY}{railX + railOff + railRadius}
   \fi}
 
-\def railHead railX= railY= {
+\newcommand{\railHead}[railX: value, railY: value]{
   \if {railFloor < railY + railHeadSize and railY - railHeadSize < railCeiling}
     \fill{\railInk}\nostroke
     \polygon{(railX, railY) (railX - railHeadSize, railY - railHeadSize / 2) (railX - railHeadSize, railY + railHeadSize / 2)}
@@ -918,7 +918,7 @@
 
 // The colors, and the lengths in points, where a \railroad stands. What is shaded goes toward the ink, so that it stands out on
 // a dark page too.
-\def railShaded railWanted railPart= {
+\newcommand{\railShaded}[railWanted, railPart: value]{
   \if {railWanted = "auto"}
     \set railBase {\drawingPaint{\railroadfill}}
     \set railMix {\oklchof{\railBase}}
@@ -926,7 +926,7 @@
     \oklch{\the{railMix[1] + railPart * railFar}}{\the{railMix[2] + 0.012}}{\the{railMix[3]}}
   \else\railWanted\fi}
 
-\def railSettle {
+\newcommand{\railSettle}{
   \keep\set railInk {\drawingInk{\railroadcolor}}
   \keep\set railNameFill {\drawingPaint{\railroadfill}}
   \keep\set railTerminalFill {\railShaded{\railroadterminalfill}{0.06}}
@@ -948,7 +948,7 @@
 // ================================================================================
 // \railCuts{room}: at which heights, from above, the diagram of railRoot may be cut, in railCutAt, and what it costs, in
 // railCutCost: more where more rails are cut, and where more of the room on the page stays empty.
-\def railCuts railRoom= {
+\newcommand{\railCuts}[railRoom: value]{
   \global\set railBusy {\seq{}}
   \global\set railUprights {\seq{}}
   \set railSurveys = {true}
@@ -956,7 +956,7 @@
   \global\set railCutAt {\seq{}}
   \global\set railCutCost {\seq{}}
   \set railReached = {railTall}
-  \for\railSpan{\sort by:{-_[2]} {\railBusy}}{
+  \for\railSpan{\sort[by=-_[2]]{\railBusy}}{
     \if {railReached < railTall and railSpan[2] < railReached - 1}
       \set railCutY = {(railSpan[2] + railReached) / 2}
       \set railCutBy = {0}
@@ -968,14 +968,14 @@
     \set railReached = {min(railReached, railSpan[1])}}}
 
 // \railPicture{ceiling}{floor}: the part of the diagram between these heights.
-\def railPicture railHighest= railLowest= {
+\newcommand{\railPicture}[railHighest: value, railLowest: value]{
   \set railCeiling = {railHighest}
   \set railFloor = {railLowest}
-  \def railPart {\picture width:{\railWhole} height:{railCeiling - railFloor} {
+  \newcommand{\railPart}{\picture[width=\railWhole, height=railCeiling - railFloor]{
     \if {railCeiling - railFloor < railTall}\clip{\rect{(-railThick, -0.25) {railWhole + 2 * railThick} {railCeiling - railFloor + 0.5}}}\fi
     \translate{(0, -railFloor)}
     \if {railCeiling = railTall}
-      \at anchor:baseline {(0, railTall - railTitleHigh)}{\copy railTitleBox}
+      \at[anchor=baseline]{(0, railTall - railTitleHigh)}{\copy railTitleBox}
     \fi
     \railHead{railHeadSize}{railLevelOf}
     \railLine{railHeadSize}{railStart}{railLevelOf}
@@ -983,10 +983,10 @@
     \railLine{railStop}{railStop + railGap}{railOutLevel}
     \railHead{railStop + railGap + railHeadSize}{railOutLevel}
   }}
-  \leavevmode\hbox reported:\railToldWide {\if {railScale = 1}\railPart\else\scalebox{\railScale}{\railPart}\fi}}
+  \leavevmode\hbox[reported=\railToldWide]{\if {railScale = 1}\railPart\else\scalebox{\railScale}{\railPart}\fi}}
 
 // \railShow{number of the rule}{command}: sets its diagram, and runs the command, with what a cut costs, between two parts.
-\def railShow railNumber= {
+\newcommand{\railShow}[railNumber: value]{
   \set railName = {railRules[railNumber]}
   \set railRoot = {railRoots[railNumber]}
   \set railRoomHere = {railRoomGiven / railScale - 2 * (railHeadSize + railGap)}
@@ -1010,9 +1010,9 @@
   \set railLevelOf = {railDn[railRoot] + railThick / 2}
   \set railOutLevel = {railLevelOf - railEx[railRoot]}
   \set railTall = {railLevelOf + max(railUp[railRoot], railBoxHeight / 2) + railThick / 2 + railTitleSep + railPoints(dp("railBox")) + railTitleHigh}
-  \set railToldWide {off}
+  \set railToldWide {false}
   \if {railOver > 0.5}
-    \set railToldWide {on}
+    \set railToldWide {true}
     \warning{\textbackslash{}railroad: the diagram of '\railName' is \the{round((railStart + railW[railRoot] + railStart) * railScale)}pt wide, wider than the line of \the{round(railRoomGiven)}pt, and has nothing in it that can be broken}
   \fi
   \set railCutAt {\seq{}}
@@ -1038,11 +1038,11 @@
   \railPicture{railAbove}{0}}
 
 // ================================================================================
-\def railroad [width=0] [scale=1] [links:off] <g> {{
+\newcommand{\railroad}[width: value = 0, scale: value = 1, links=off, g: verbatim]{{
   \if {links != "on" and links != "off"}\error{\textbackslash{}railroad: links: is on or off, not '\links'}\fi
   \if {scale <= 0}\error{\textbackslash{}railroad: scale: is more than 0, not \scale}\fi
   \set railChars {\characters{\g}}
-  \def railErrorAt railPlace= railWhat {\errorat{\g}{\the{railPlace}}{\railWhat}}
+  \newcommand{\railErrorAt}[railPlace: value, railWhat]{\errorat{\g}{\the{railPlace}}{\railWhat}}
   \set railLinks = {links = "on"}
   \set railScale = {scale}
   \set railRoomGiven = {railPoints(width)}
@@ -1053,19 +1053,19 @@
   \set railLastRule = {size(railRules)}
   \ifoneline{
     \set railMayCut = {false}
-    \def railBefore {}
+    \newcommand{\railBefore}{}
     \if {railLastRule = 1}
       \railShow{1}
     \else
       \vbox{\offinterlineskip\set parindent {0}\set parskip {0}
-        \for\railNumber{\range{1}{\railLastRule}}{\noindent\railShow{railNumber}\par\if {railNumber < railLastRule}\vskip\railroadbetween\fi}}
+        \for\railNumber{\range{1}{\railLastRule}}{\noindent\railShow{railNumber}\par\if {railNumber < railLastRule}\vspace{\railroadbetween}\fi}}
     \fi
   }{
     \set railMayCut = {true}
     \beginblock
-    \def railBetween railCost= {\par\penalty{\the{railCost}}\nointerlineskip\noindent}
-    \def railBefore {
-      \if {railNumber = 1}\blockspace\railroadabove\else\vskip\railroadbetween\nointerlineskip\fi
+    \newcommand{\railBetween}[railCost: value]{\par\penalty{\the{railCost}}\nointerlineskip\noindent}
+    \newcommand{\railBefore}{
+      \if {railNumber = 1}\blockspace\railroadabove\else\vspace{\railroadbetween}\nointerlineskip\fi
       \set parindent {0}
       \set parskip {0}
       \noindent}

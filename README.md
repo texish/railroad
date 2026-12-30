@@ -15,7 +15,7 @@ texish add railroad
 ## Example
 
 ```texish
-\use{railroad}
+\usepackage{railroad}
 
 \railroad {
   statement ::= "if" "(" condition ")" statement ("else" statement)?
@@ -90,7 +90,7 @@ rails are cut.
 
 ## Settings
 
-Set a number or a color with `\set`, a length in `em` or a style with `\def`, after `\use{railroad}`.
+Set a number or a color with `\set`, a length in `em` or a style with `\newcommand`, after `\usepackage{railroad}`.
 
 | Name | What it is | Default |
 |---|---|---|
@@ -145,7 +145,7 @@ A sign that means nothing in a grammar, most often a terminal without its quotat
 A box that is wider than the line cannot be broken. Use `scale:`, or shorten its text:
 
 ```texish error
-\railroad width:80 {
+\railroad[width=80]{
   greeting ::= "good morning to everybody"
 }
 ```
