@@ -105,7 +105,7 @@ private levelsOf(made: Diagram) -> Vector[real] =
 
 @test("a rule too long for the line is broken into rows, and none is wider than it")
 rows()
-  val whole = only(rails(s"\\railroad{ $conditional }"))
+  val whole = only(rails(s"\\set hsize {468}\\railroad{ $conditional }"))
   assertEq(levelsOf(whole).length, 1)
   for width in [140, 200, 300]
     assertEq(warned(s"\\set hsize {$width}\\railroad{ $conditional }"), [])
