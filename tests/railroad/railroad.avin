@@ -341,7 +341,7 @@ wholeDiagram() =
 
 @test("the diagrams of a grammar stand at even distances")
 evenDistances()
-  val source = "\\setbox b \\vbox{\\railroad{ a ::= b\n c ::= \"d\"\n e ::= [f] }}\\setbox one \\vbox{\\railroad{ a ::= b }}\\set all {\\ht b}\\set one {\\ht one}"
+  val source = "\\setbox other \\vbox{\\railroad{ a ::= b\n c ::= \"d\"\n e ::= [f] }}\\setbox one \\vbox{\\railroad{ a ::= b }}\\set all {\\ht other}\\set one {\\ht one}"
   val done = attempted(s"\\usepackage{railroad}$source").sound
   points(name: string) -> real = pointsOf(done, name)
   // the three are as high as each other, with 16 between two
